@@ -5,6 +5,7 @@ from abas.historico import configurar_aba_historico
 from abas.graficos import configurar_aba_graficos
 # --- NOVO IMPORT ---
 from abas.agenda import configurar_aba_agenda
+from components.celebration import CelebrationManager # <--- Novo Import
 
 def main(page: ft.Page):
     # --- CONFIGURAÇÃO VISUAL (UI/UX) ---
@@ -24,6 +25,9 @@ def main(page: ft.Page):
     )
 
     db = Database()
+    
+    # Instancia o gerenciador de celebração (GLOBAL)
+    celebration_manager = CelebrationManager(page)
 
     # --- POP-UP DE REGISTRO (GLOBAL) ---
     txt_peso = ft.TextField(label="Peso (kg)", width=100, text_align="center", keyboard_type=ft.KeyboardType.NUMBER)
@@ -49,9 +53,12 @@ def main(page: ft.Page):
         if txt_peso.value and txt_reps.value:
             db.salvar_progresso(exercicio_atual_label.value, txt_peso.value, txt_reps.value)
             
-            snack = ft.SnackBar(ft.Text("Série Salva!"), bgcolor="green")
-            page.overlay.append(snack)
-            snack.open = True
+            # snack = ft.SnackBar(ft.Text("Série Salva!"), bgcolor="green")
+            # page.overlay.append(snack)
+            # snack.open = True
+            
+            # --- MOSTRA CELEBRAÇÃO ---
+            celebration_manager.mostrar_celebracao()
             
             dlg_treino.open = False
             txt_peso.value = ""
@@ -82,16 +89,43 @@ def main(page: ft.Page):
     # --- NOVA ABA AGENDA ---
     layout_agenda, carregar_agenda_func = configurar_aba_agenda(db, page)
 
+    # --- FUNÇÃO DE CONTROLE DE ABAS (ROBUSTA E SEM ERROS) ---
+    # Configuração das abas: Lista de tuplas (Tab, Função de Atualização)
+    # Assim a ordem pode mudar à vontade e o 'data' não quebra o construtor
+    configuracao_abas = [
+        (
+            ft.Tab(text="Treinar", icon=ft.icons.FITNESS_CENTER, content=layout_treino),
+            carregar_treino_func
+        ),
+        (
+            ft.Tab(text="Agenda", icon=ft.icons.CALENDAR_MONTH, content=layout_agenda),
+            carregar_agenda_func
+        ),
+        (
+            ft.Tab(text="Histórico", icon=ft.icons.HISTORY, content=layout_historico),
+            atualizar_historico_func
+        ),
+        (
+            ft.Tab(text="Gráficos", icon=ft.icons.INSERT_CHART, content=layout_graficos),
+            atualizar_dropdown_func
+        ),
+    ]
+
+    def mudanca_aba(e):
+        index = e.control.selected_index
+        # Pega a tupla correspondente ao índice
+        if 0 <= index < len(configuracao_abas):
+            _, funcao_atualizacao = configuracao_abas[index]
+            if funcao_atualizacao:
+                funcao_atualizacao()
+        page.update()
+
     # --- MONTAGEM DA TELA ---
     tabs = ft.Tabs(
         selected_index=0,
         animation_duration=300,
-        tabs=[
-            ft.Tab(text="Treinar", icon=ft.icons.FITNESS_CENTER, content=layout_treino),
-            ft.Tab(text="Agenda", icon=ft.icons.CALENDAR_MONTH, content=layout_agenda), # Mudei para ser a 2ª aba
-            ft.Tab(text="Histórico", icon=ft.icons.HISTORY, content=layout_historico),
-            ft.Tab(text="Gráficos", icon=ft.icons.INSERT_CHART, content=layout_graficos),
-        ],
+        on_change=mudanca_aba,
+        tabs=[item[0] for item in configuracao_abas], # Extrai apenas os objetos Tab
         expand=True,
     )
 
@@ -103,4 +137,7 @@ def main(page: ft.Page):
     atualizar_dropdown_func()
     carregar_agenda_func() # Inicia a agenda
 
-ft.app(target=main)
+# No final do arquivo main.py
+if __name__ == "__main__":
+    # Adicionamos assets_dir="assets" aqui:
+    ft.app(target=main, assets_dir="assets")

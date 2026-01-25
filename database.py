@@ -148,3 +148,19 @@ class Database:
 
     def fechar(self):
         self.conn.close()
+
+    # --- NOVO MÉTODO PARA O POP-UP ---
+    def ler_historico_por_data(self, data_alvo):
+        """
+        Busca exercícios feitos numa data específica (formato YYYY-MM-DD).
+        Retorna: [(Exercicio, Peso, Reps), ...]
+        """
+        # O LIKE '2023-10-25%' serve para ignorar a hora (HH:MM) e pegar tudo daquele dia
+        busca = f"{data_alvo}%"
+        c = self.conn.cursor()
+        c.execute("""
+            SELECT exercicio_nome, peso, reps 
+            FROM historico 
+            WHERE data_hora LIKE ?
+        """, (busca,))
+        return c.fetchall()
