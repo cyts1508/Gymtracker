@@ -28,24 +28,28 @@ def configurar_aba_historico(db, page):
                     content=ft.Container(
                         padding=10,
                         content=ft.Row([
-                            ft.Icon(ft.icons.FITNESS_CENTER, color="bluegrey"),
+                            ft.Icon(ft.Icons.FITNESS_CENTER, color="bluegrey"),
                             ft.Column([
                                 ft.Text(nome, weight="bold", size=16),
                                 ft.Text(f"{peso}kg × {reps} reps", size=14, color="bluegrey")
                             ], spacing=2, expand=True),
                             ft.Column([
                                 ft.Text(data_formatada, size=11, color="grey"),
-                                ft.IconButton(icon=ft.icons.DELETE_OUTLINE, icon_color="red300", icon_size=18, data=id_db, on_click=deletar_historico_click)
+                                ft.IconButton(icon=ft.Icons.DELETE_OUTLINE, icon_color="red300", icon_size=18, data=id_db, on_click=deletar_historico_click)
                             ], alignment="center", horizontal_alignment="end")
                         ], alignment="spaceBetween")
                     )
                 )
                 lista_historico.controls.append(card)
-        lista_historico.update()
+        try:
+            lista_historico.update()
+        except:
+            pass  # Controle ainda não foi adicionado à página
 
     layout = ft.Container(
-        padding=10, bgcolor=ft.colors.SURFACE_VARIANT,
-        content=ft.Column([lista_historico])
+        padding=10, bgcolor=ft.Colors.SURFACE_BRIGHT,
+        content=ft.Column([lista_historico]),
+        expand=True
     )
     
     return layout, carregar_historico

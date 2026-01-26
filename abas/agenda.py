@@ -60,8 +60,8 @@ def configurar_aba_agenda(db, page):
         lista_detalhes.controls.clear()
         lista_detalhes.controls.append(
             ft.Container(
-                bgcolor=ft.colors.CYAN_900, padding=10, border_radius=5,
-                content=ft.Row([ft.Icon(ft.icons.ASSIGNMENT, color="white"), ft.Text(f"Ficha: {nome_template}", weight="bold")])
+                bgcolor=ft.Colors.CYAN_900, padding=10, border_radius=5,
+                content=ft.Row([ft.Icon(ft.Icons.ASSIGNMENT, color="white"), ft.Text(f"Ficha: {nome_template}", weight="bold")])
             )
         )
         lista_detalhes.controls.append(ft.Divider())
@@ -73,7 +73,7 @@ def configurar_aba_agenda(db, page):
                 exercicio, peso, reps = item
                 lista_detalhes.controls.append(
                     ft.ListTile(
-                        leading=ft.Icon(ft.icons.FITNESS_CENTER, size=20),
+                        leading=ft.Icon(ft.Icons.FITNESS_CENTER, size=20),
                         title=ft.Text(exercicio, weight="bold"),
                         subtitle=ft.Text(f"{peso} kg  |  {reps} reps"),
                         dense=True
@@ -87,8 +87,10 @@ def configurar_aba_agenda(db, page):
     def atualizar_opcoes_treino():
         templates = db.listar_templates()
         dd_treinos.options = [ft.dropdown.Option(t[1]) for t in templates]
-        if dd_treinos.page:
+        try:
             dd_treinos.update()
+        except:
+            pass  # Controle ainda não foi adicionado à página
 
     def registrar_checkin(e):
         """Salva o check-in e MOSTRA O GIF"""
@@ -118,7 +120,7 @@ def configurar_aba_agenda(db, page):
         row_semana = ft.Row(alignment="spaceBetween")
         for d in dias_semana:
             row_semana.controls.append(
-                ft.Container(content=ft.Text(d, color="grey", size=12), width=40, alignment=ft.alignment.center)
+                ft.Container(content=ft.Text(d, color="grey", size=12), width=40, alignment=ft.Alignment.CENTER)
             )
         container_calendario.controls.append(row_semana)
         container_calendario.controls.append(ft.Divider(height=10, color="transparent"))
@@ -139,21 +141,21 @@ def configurar_aba_agenda(db, page):
                     card_dia = ft.Container(width=40, height=40)
                 else:
                     treinou = dia in dias_treinados
-                    cor_bg = ft.colors.GREEN_700 if treinou else ft.colors.SURFACE_VARIANT
+                    cor_bg = ft.Colors.GREEN_700 if treinou else ft.Colors.SURFACE_BRIGHT
                     texto_dia = str(dia)
                     data_completa = f"{ano_atual}-{mes_atual:02d}-{dia:02d}"
                     dados_evento = {'data': data_completa, 'nome': dias_treinados.get(dia, "")}
 
                     conteudo = ft.Column([
                         ft.Text(texto_dia, weight="bold" if treinou else "normal"),
-                        ft.Icon(ft.icons.CHECK, size=15, color="white") if treinou else ft.Container()
+                        ft.Icon(ft.Icons.CHECK, size=15, color="white") if treinou else ft.Container()
                     ], alignment="center", spacing=0, horizontal_alignment="center")
 
                     card_dia = ft.Container(
                         content=conteudo,
                         width=40, height=45,
-                        bgcolor=cor_bg, border_radius=8, alignment=ft.alignment.center,
-                        border=ft.border.all(1, "green") if treinou else None,
+                        bgcolor=cor_bg, border_radius=8, alignment=ft.Alignment.CENTER,
+                        border=ft.Border.all(1, "green") if treinou else None,
                         on_click=abrir_detalhes_click if treinou else None,
                         data=dados_evento if treinou else None,
                         ink=True if treinou else False
@@ -163,23 +165,26 @@ def configurar_aba_agenda(db, page):
             container_calendario.controls.append(row)
             container_calendario.controls.append(ft.Divider(height=5, color="transparent"))
 
-        if container_calendario.page:
+        try:
             container_calendario.update()
+        except:
+            pass  # Controle ainda não foi adicionado à página
 
     # Layout Principal
     layout = ft.Container(
         padding=20,
+        expand=True,
         content=ft.Column([
             ft.Text("Check-in de Treinos", size=24, weight="bold"),
             
             ft.Container(
                 padding=15,
-                bgcolor=ft.colors.SURFACE_VARIANT,
+                bgcolor=ft.Colors.SURFACE_BRIGHT,
                 border_radius=10,
                 content=ft.Column([
                     ft.Text("Marcar treino de hoje:", size=16),
                     dd_treinos,
-                    ft.ElevatedButton("Confirmar Treino Concluído", icon=ft.icons.CHECK_CIRCLE, bgcolor="green", color="white", on_click=registrar_checkin, width=300)
+                    ft.Button("Confirmar Treino Concluído", icon=ft.Icons.CHECK_CIRCLE, bgcolor="green", color="white", on_click=registrar_checkin, width=300)
                 ], horizontal_alignment="center")
             ),
             
@@ -187,7 +192,7 @@ def configurar_aba_agenda(db, page):
             
             ft.Container(
                 padding=10,
-                border=ft.border.all(1, ft.colors.GREY_800),
+                border=ft.Border.all(1, ft.Colors.GREY_800),
                 border_radius=10,
                 content=ft.Column([
                     ft.Row([lbl_mes_ano], alignment="center"),
@@ -197,9 +202,6 @@ def configurar_aba_agenda(db, page):
             )
         ], scroll="auto")
     )
-
-    atualizar_opcoes_treino()
-    renderizar_calendario()
 
     def carregar_agenda_wrapper():
         atualizar_opcoes_treino()
