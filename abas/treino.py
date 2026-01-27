@@ -39,7 +39,7 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
         carregar_exercicios_do_template()
 
     txt_novo_template = ft.TextField(hint_text="Nome do Treino (ex: Peito/Tríceps)", expand=True, text_size=14)
-    btn_add_template = ft.IconButton(icon=ft.icons.ADD_BOX, icon_color="blue", tooltip="Criar Gaveta", on_click=criar_template_click)
+    btn_add_template = ft.IconButton(icon=ft.Icons.ADD_BOX, icon_color="blue", tooltip="Criar Gaveta", on_click=criar_template_click)
 
     def carregar_templates():
         """Renderiza a lista de gavetas (Treino A, Treino B, etc)"""
@@ -64,10 +64,10 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
                 content=ft.Container(
                     padding=15,
                     content=ft.Row([
-                        ft.Icon(ft.icons.ASSIGNMENT, color=ft.colors.CYAN_700, size=30),
+                        ft.Icon(ft.Icons.ASSIGNMENT, color=ft.Colors.CYAN_700, size=30),
                         ft.Text(nome_t, size=18, weight="bold", expand=True),
-                        ft.IconButton(icon=ft.icons.ARROW_FORWARD, data=(id_t, nome_t), on_click=abrir_template_click),
-                        ft.IconButton(icon=ft.icons.DELETE_FOREVER, icon_color="red", data=id_t, on_click=apagar_template_click)
+                        ft.IconButton(icon=ft.Icons.ARROW_FORWARD, data=(id_t, nome_t), on_click=abrir_template_click),
+                        ft.IconButton(icon=ft.Icons.DELETE_FOREVER, icon_color="red", data=id_t, on_click=apagar_template_click)
                     ], alignment="spaceBetween"),
                     on_click=abrir_template_click, # Clicar no card também abre
                     data=(id_t, nome_t)
@@ -93,7 +93,7 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
         title=ft.Text("Catálogo Online"),
         content=ft.Column([
             ft.Text("Use o olho 👁️ para ver a imagem antes de baixar.", size=12, color="grey"),
-            ft.Row([txt_busca_api, ft.IconButton(icon=ft.icons.SEARCH, on_click=lambda e: buscar_na_api_click(e))]),
+            ft.Row([txt_busca_api, ft.IconButton(icon=ft.Icons.SEARCH, on_click=lambda e: buscar_na_api_click(e))]),
             ft.Divider(),
             coluna_resultados_api
         ], tight=True, width=550),
@@ -107,7 +107,7 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
         img_control = dados['img_control']
         btn_control = e.control 
 
-        btn_control.icon = ft.icons.DOWNLOADING
+        btn_control.icon = ft.Icons.DOWNLOADING
         btn_control.disabled = True
         btn_control.update()
 
@@ -168,16 +168,16 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
                 ex_id = item['id']
                 musculo = item['musculo']
 
-                img_display = ft.Image(src=IMG_PADRAO, width=70, height=70, fit=ft.ImageFit.CONTAIN, data=None)
+                img_display = ft.Image(src=IMG_PADRAO, width=70, height=70, fit=ft.BoxFit.CONTAIN, data=None)
 
                 btn_ver_img = ft.IconButton(
-                    icon=ft.icons.VISIBILITY, tooltip="Ver Imagem", icon_color="blue",
+                    icon=ft.Icons.VISIBILITY, tooltip="Ver Imagem", icon_color="blue",
                     data={'id': ex_id, 'img_control': img_display}, on_click=carregar_imagem_detalhe
                 )
 
                 coluna_resultados_api.controls.append(
                     ft.Container(
-                        padding=10, border=ft.border.all(1, "grey300"), border_radius=8,
+                        padding=10, border=ft.Border.all(1, "grey300"), border_radius=8,
                         content=ft.Row([
                             ft.Stack([ft.Container(content=img_display, width=70, height=70)]),
                             ft.Column([
@@ -187,7 +187,7 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
                             ft.Row([
                                 btn_ver_img,
                                 ft.IconButton(
-                                    icon=ft.icons.DOWNLOAD, tooltip="Importar", icon_color="green",
+                                    icon=ft.Icons.DOWNLOAD, tooltip="Importar", icon_color="green",
                                     data={'nome': nome, 'id': ex_id, 'img_control': img_display}, 
                                     on_click=importar_exercicio_click
                                 )
@@ -225,7 +225,7 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
             ft.Container(
                 bgcolor="blue50", padding=10, border_radius=5,
                 content=ft.Row([
-                    ft.IconButton(icon=ft.icons.ARROW_BACK, on_click=voltar_para_templates),
+                    ft.IconButton(icon=ft.Icons.ARROW_BACK, on_click=voltar_para_templates),
                     ft.Text(f"Treino: {estado_atual['template_nome']}", size=20, weight="bold", color="blue"),
                 ])
             )
@@ -235,8 +235,8 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
         area_conteudo.controls.append(
             ft.Row([
                 txt_novo_manual,
-                ft.IconButton(icon=ft.icons.ADD_CIRCLE, icon_color="blue", on_click=add_manual_click),
-                ft.ElevatedButton("Catálogo Online", icon=ft.icons.SEARCH, on_click=lambda e: [setattr(dlg_catalogo, 'open', True), page.update()])
+                ft.IconButton(icon=ft.Icons.ADD_CIRCLE, icon_color="blue", on_click=add_manual_click),
+                ft.Button("Catálogo Online", icon=ft.Icons.SEARCH, on_click=lambda e: [setattr(dlg_catalogo, 'open', True), page.update()])
             ])
         )
 
@@ -251,27 +251,27 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
             dado_img = item[1]
 
             if dado_img and dado_img.startswith("http"):
-                conteudo_img = ft.Image(src=dado_img, fit=ft.ImageFit.COVER)
+                conteudo_img = ft.Image(src=dado_img, fit=ft.BoxFit.COVER)
             elif dado_img:
-                conteudo_img = ft.Image(src_base64=dado_img, fit=ft.ImageFit.COVER)
+                conteudo_img = ft.Image(src=dado_img, fit=ft.BoxFit.COVER)
             else:
-                conteudo_img = ft.Icon(ft.icons.FITNESS_CENTER, color="white")
+                conteudo_img = ft.Icon(ft.Icons.FITNESS_CENTER, color="white")
 
             avatar = ft.Container(
                 content=conteudo_img, width=50, height=50, 
                 bgcolor="blue" if not dado_img else None, 
-                border_radius=5, clip_behavior=ft.ClipBehavior.HARD_EDGE, alignment=ft.alignment.center
+                border_radius=5, clip_behavior=ft.ClipBehavior.HARD_EDGE, alignment=ft.Alignment.CENTER
             )
 
             area_conteudo.controls.append(
                 ft.Container(
-                    padding=10, border=ft.border.only(bottom=ft.border.BorderSide(1, "grey300")),
+                    padding=10, border=ft.Border.only(bottom=ft.BorderSide(1, "grey300")),
                     content=ft.Row([
                         avatar,
                         ft.Text(nome_ex, size=16, expand=True, weight="w500"),
                         ft.Row([
-                            ft.IconButton(icon=ft.icons.ADD_TASK, icon_color="blue", data=nome_ex, on_click=abrir_registro_func),
-                            ft.IconButton(icon=ft.icons.DELETE_OUTLINE, icon_color="red200", data=nome_ex, on_click=deletar_exercicio_interno)
+                            ft.IconButton(icon=ft.Icons.ADD_TASK, icon_color="blue", data=nome_ex, on_click=abrir_registro_func),
+                            ft.IconButton(icon=ft.Icons.DELETE_OUTLINE, icon_color="red200", data=nome_ex, on_click=deletar_exercicio_interno)
                         ], spacing=0)
                     ], alignment="spaceBetween")
                 )
@@ -283,4 +283,4 @@ def configurar_aba_treino(db, page, abrir_registro_func, on_exercicio_added):
     carregar_templates()
     
     # Layout retornado é apenas a área de conteúdo dinâmica
-    return ft.Container(padding=15, content=area_conteudo), carregar_templates
+    return ft.Container(padding=15, content=area_conteudo, expand=True), carregar_templates

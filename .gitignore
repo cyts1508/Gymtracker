@@ -1,0 +1,6 @@
+venvflet/
+__pycache__/
+*.pyc
+gymtracker.db
+dist/
+build/

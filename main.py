@@ -20,7 +20,7 @@ def main(page: ft.Page):
     
     # Paleta de Cores Personalizada
     page.theme = ft.Theme(
-        color_scheme_seed=ft.colors.INDIGO, # Cor principal
+        color_scheme_seed=ft.Colors.INDIGO, # Cor principal
         visual_density=ft.VisualDensity.COMFORTABLE,
     )
 
@@ -37,7 +37,7 @@ def main(page: ft.Page):
     dlg_treino = ft.AlertDialog(
         title=ft.Text("Registrar Série", text_align="center"),
         content=ft.Column([
-            ft.Container(content=exercicio_atual_label, alignment=ft.alignment.center),
+            ft.Container(content=exercicio_atual_label, alignment=ft.Alignment.CENTER),
             ft.Row([txt_peso, txt_reps], alignment="center")
         ], height=110, tight=True),
         actions=[], 
@@ -69,7 +69,7 @@ def main(page: ft.Page):
 
     dlg_treino.actions = [
         ft.TextButton("Cancelar", on_click=fechar_registro),
-        ft.ElevatedButton("Salvar", on_click=salvar_serie, bgcolor="blue", color="white")
+        ft.Button("Salvar", on_click=salvar_serie, bgcolor="blue", color="white")
     ]
 
     def abrir_popup_registro(e):
@@ -89,44 +89,53 @@ def main(page: ft.Page):
     # --- NOVA ABA AGENDA ---
     layout_agenda, carregar_agenda_func = configurar_aba_agenda(db, page)
 
-    # --- FUNÇÃO DE CONTROLE DE ABAS (ROBUSTA E SEM ERROS) ---
-    # Configuração das abas: Lista de tuplas (Tab, Função de Atualização)
-    # Assim a ordem pode mudar à vontade e o 'data' não quebra o construtor
-    configuracao_abas = [
-        (
-            ft.Tab(text="Treinar", icon=ft.icons.FITNESS_CENTER, content=layout_treino),
-            carregar_treino_func
-        ),
-        (
-            ft.Tab(text="Agenda", icon=ft.icons.CALENDAR_MONTH, content=layout_agenda),
-            carregar_agenda_func
-        ),
-        (
-            ft.Tab(text="Histórico", icon=ft.icons.HISTORY, content=layout_historico),
-            atualizar_historico_func
-        ),
-        (
-            ft.Tab(text="Gráficos", icon=ft.icons.INSERT_CHART, content=layout_graficos),
-            atualizar_dropdown_func
-        ),
+    # --- FUNÇÃO DE CONTROLE DE ABAS (FLET 0.80+) ---
+    # Lista de funções de atualização para cada aba
+    funcoes_atualizacao = [
+        carregar_treino_func,
+        carregar_agenda_func,
+        atualizar_historico_func,
+        atualizar_dropdown_func,
     ]
 
     def mudanca_aba(e):
         index = e.control.selected_index
-        # Pega a tupla correspondente ao índice
-        if 0 <= index < len(configuracao_abas):
-            _, funcao_atualizacao = configuracao_abas[index]
-            if funcao_atualizacao:
-                funcao_atualizacao()
+        # Pega a função correspondente ao índice
+        if 0 <= index < len(funcoes_atualizacao):
+            funcao = funcoes_atualizacao[index]
+            if funcao:
+                funcao()
         page.update()
 
-    # --- MONTAGEM DA TELA ---
+    # --- MONTAGEM DA TELA (NOVA API FLET 0.80+) ---
     tabs = ft.Tabs(
         selected_index=0,
-        animation_duration=300,
-        on_change=mudanca_aba,
-        tabs=[item[0] for item in configuracao_abas], # Extrai apenas os objetos Tab
+        length=4,
         expand=True,
+        on_change=mudanca_aba,
+        content=ft.Column(
+            expand=True,
+            controls=[
+                ft.TabBar(
+                    adaptive=True,
+                    tabs=[
+                        ft.Tab(label="Treinar", icon=ft.Icons.FITNESS_CENTER_SHARP, expand=2),
+                        ft.Tab(label="Agenda", icon=ft.Icons.CALENDAR_MONTH, expand=1),
+                        ft.Tab(label="Histórico", icon=ft.Icons.HISTORY, expand=1),
+                        ft.Tab(label="Gráficos", icon=ft.Icons.INSERT_CHART, expand=2),
+                    ]
+                ),
+                ft.TabBarView(
+                    expand=True,
+                    controls=[
+                        layout_treino,
+                        layout_agenda,
+                        layout_historico,
+                        layout_graficos,
+                    ],
+                ),
+            ],
+        ),
     )
 
     page.add(tabs)
@@ -140,4 +149,4 @@ def main(page: ft.Page):
 # No final do arquivo main.py
 if __name__ == "__main__":
     # Adicionamos assets_dir="assets" aqui:
-    ft.app(target=main, assets_dir="assets")
+    ft.run(main, assets_dir="assets")

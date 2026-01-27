@@ -21,7 +21,7 @@ class CelebrationManager:
             src="", 
             width=400, 
             height=300, 
-            fit=ft.ImageFit.CONTAIN,
+            fit=ft.BoxFit.CONTAIN,
             border_radius=10,
             visible=False 
         )
