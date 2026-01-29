@@ -2,6 +2,7 @@
 import requests
 import base64
 
+
 class FitnessAPI:
     def __init__(self):
         self.api_key = "8e8c4c01famsh83dd03278c45e85p1a04dcjsn29d48f5adca8"

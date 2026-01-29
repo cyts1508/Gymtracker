@@ -1,0 +1,43 @@
+[project]
+name = "GymTracker"
+version = "0.1.0"
+description = "Projeto pessoal de app para atividades fitness. Objetivo é estudar um pouco de flet e o uso de IA para codar em python."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Cayo Tomaz", email = "[cayotsantos@gmail.com]" }]
+dependencies = [
+  "flet",
+  "flet_charts",
+  "requests"
+]
+
+
+[tool.flet.app]
+path = "src"
+
+
+[tool.flet]
+org = "com.cayotomaz"
+product = "GymTracker"
+company = "Cayo Tomaz inc"
+copyright = "Copyright (C) 2026 by Cayo Tomaz"
+splash.color = "#3c5a88"
+splash.dark_color = "#26262c"
+compile.app = true
+compile.packages = true
+compile.cleanup = true
+build_number = 1
+
+
+[tool.flet.flutter.dependencies]
+file_picker = "10.3.10"
+
+
+[tool.flet.app.boot_screen]
+show = true
+message = "Preparing the app for its first launch…"
+
+
+[tool.flet.app.startup_screen]
+show = true
+message = "Starting up the app…"
